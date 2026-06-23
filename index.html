@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype — Nouveau parcours CLES · Wae Agency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cles-blue:#21409b;
+  --cles-blue-dark:#18306f;
+  --cles-cyan:#26aede;
+  --cles-cyan-ink:#0d6e96;
+  --cles-cyan-pale:#e4f4fb;
+  --cles-lavender:#dadbef;
+  --cles-lavender-pale:#eef0f9;
+  --ink:#363636;
+  --ink-soft:#5c5c66;
+  --white:#ffffff;
+  --annot-bg:#fff6dc;
+  --annot-border:#e8a33d;
+  --annot-ink:#7a5210;
+  --radius:10px;
+  --shadow:0 2px 10px rgba(33,64,155,.08);
+  --font-display:'Bitter',Georgia,serif;
+  --font-body:'Source Sans 3','Segoe UI',Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:var(--font-body);color:var(--ink);background:var(--white);font-size:16.5px;line-height:1.65}
+img{max-width:100%}
+a{color:var(--cles-blue)}
+h1,h2,h3{font-family:var(--font-display);color:var(--ink);line-height:1.25}
+button{font-family:var(--font-body);cursor:pointer}
+:focus-visible{outline:3px solid var(--cles-cyan);outline-offset:2px}
+
+/* ---------- Barre prototype ---------- */
+.proto-bar{background:var(--ink);color:#fff;font-size:13.5px;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.proto-bar strong{font-weight:700;letter-spacing:.02em}
+.proto-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.proto-toggle input{position:absolute;opacity:0}
+.switch{width:36px;height:20px;border-radius:10px;background:#6b6b6b;position:relative;transition:background .2s;flex:none}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.proto-toggle input:checked + .switch{background:var(--cles-cyan)}
+.proto-toggle input:checked + .switch::after{transform:translateX(16px)}
+.proto-toggle input:focus-visible + .switch{outline:3px solid var(--cles-cyan);outline-offset:2px}
+
+/* ---------- Annotations data ---------- */
+.annot{display:none;background:var(--annot-bg);border-left:4px solid var(--annot-border);border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0;font-size:14px;color:var(--annot-ink);line-height:1.5}
+.annot b{display:inline-block;background:var(--annot-border);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+body.show-annot .annot{display:block}
+
+/* ---------- Header ---------- */
+header{background:var(--white);border-bottom:1px solid #e3e4ee;position:sticky;top:0;z-index:50}
+.head-inner{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:none}
+.brand-mark{width:46px;height:46px;border-radius:9px;background:linear-gradient(135deg,var(--cles-blue) 55%,var(--cles-cyan));display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:.02em}
+.brand-name{font-family:var(--font-display);font-weight:700;color:var(--cles-blue);font-size:18px;line-height:1.15}
+.brand-name small{display:block;font-family:var(--font-body);font-weight:400;color:var(--ink-soft);font-size:11.5px;letter-spacing:.01em}
+nav.main{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto}
+nav.main a{text-decoration:none;color:var(--ink);font-weight:600;font-size:15.5px;padding:9px 14px;border-radius:8px;white-space:nowrap}
+nav.main a:hover{background:var(--cles-lavender-pale)}
+nav.main a[aria-current="page"]{background:var(--cles-blue);color:#fff}
+.head-cta{flex:none;background:var(--cles-blue);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:10px 18px;border-radius:8px;transition:background .15s}
+.head-cta:hover{background:var(--cles-blue-dark)}
+
+/* ---------- Fil contextuel ---------- */
+.context-bar{background:var(--cles-cyan-pale);border-bottom:1px solid #cfe9f5;font-size:14.5px;color:var(--cles-cyan-ink)}
+.context-inner{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.context-inner b{font-weight:700}
+.context-inner button{background:none;border:none;color:var(--cles-cyan-ink);text-decoration:underline;font-size:14px;padding:0}
+
+/* ---------- Layout ---------- */
+main{min-height:60vh}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.view{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cles-cyan-ink);margin-bottom:10px}
+.breadcrumb{font-size:13.5px;color:var(--ink-soft);padding:16px 0 0}
+.breadcrumb a{color:var(--ink-soft)}
+
+/* ---------- Hero ---------- */
+.hero{padding:54px 0 40px;background:linear-gradient(180deg,var(--white) 0%,var(--cles-lavender-pale) 100%)}
+.hero h1{font-size:clamp(28px,4.2vw,42px);max-width:760px;margin-bottom:14px}
+.hero p.lead{font-size:19px;color:var(--ink-soft);max-width:680px}
+.hero-stats{display:flex;gap:26px;margin-top:22px;flex-wrap:wrap;font-size:15px;color:var(--ink-soft)}
+.hero-stats b{color:var(--cles-blue);font-family:var(--font-display);font-size:21px;display:block;line-height:1.2}
+
+/* ---------- Section intentions ---------- */
+.intent-section{background:var(--cles-lavender);padding:44px 0 50px}
+.intent-section h2{font-size:25px;margin-bottom:6px}
+.intent-section p.sub{color:#4a4d6b;margin-bottom:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:var(--white);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;position:relative;border:2px solid transparent;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--cles-cyan)}
+@media (prefers-reduced-motion:reduce){.card:hover{transform:none}}
+.card.featured{border-color:var(--cles-blue)}
+.badge-pop{position:absolute;top:-12px;left:20px;background:var(--cles-blue);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.05em;border-radius:99px;padding:3px 12px}
+.card .ic{width:46px;height:46px;border-radius:10px;background:var(--cles-cyan-pale);color:var(--cles-cyan-ink);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.card .ic svg{width:24px;height:24px}
+.card h3{font-size:19.5px}
+.card p{font-size:15px;color:var(--ink-soft);flex:1}
+.card .go{font-weight:700;color:var(--cles-blue);font-size:15px}
+.pro-strip{margin-top:22px;font-size:14.5px;color:#4a4d6b}
+.pro-strip a{font-weight:600}
+
+/* ---------- Teaser sessions home ---------- */
+.teaser{padding:46px 0 56px}
+.teaser h2{font-size:24px;margin-bottom:4px}
+.teaser p.sub{color:var(--ink-soft);margin-bottom:22px}
+.sess-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+
+/* ---------- Carte session ---------- */
+.sess{background:var(--white);border:1px solid #e3e4ee;border-radius:var(--radius);padding:18px;display:flex;gap:16px;align-items:flex-start}
+.sess .date{flex:none;width:62px;text-align:center;background:var(--cles-lavender-pale);border-radius:9px;padding:8px 4px}
+.sess .date .d{font-family:var(--font-display);font-weight:700;font-size:23px;color:var(--cles-blue);line-height:1.1}
+.sess .date .m{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
+.sess .body{flex:1;min-width:0}
+.sess .lang{font-weight:700;font-size:16.5px}
+.lvl{display:inline-block;background:var(--cles-cyan-pale);color:var(--cles-cyan-ink);font-size:12px;font-weight:700;border-radius:5px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.sess .where{font-size:14.5px;color:var(--ink-soft);margin:2px 0 4px}
+.sess .insc{font-size:13.5px;color:var(--ink-soft)}
+.sess .insc.open{color:#1d7a3a;font-weight:600}
+.sess .act{margin-top:10px}
+.btn{display:inline-block;border:none;border-radius:8px;font-weight:700;font-size:14.5px;padding:9px 16px;text-decoration:none;transition:background .15s}
+.btn.primary{background:var(--cles-blue);color:#fff}
+.btn.primary:hover{background:var(--cles-blue-dark)}
+.btn.ghost{background:var(--cles-lavender-pale);color:var(--cles-blue)}
+.btn.ghost:hover{background:var(--cles-lavender)}
+.btn.big{font-size:16px;padding:13px 24px}
+
+/* ---------- Hub Se préparer ---------- */
+.page-head{padding:26px 0 8px}
+.page-head h1{font-size:clamp(26px,3.4vw,34px);margin-bottom:8px}
+.page-head p{color:var(--ink-soft);max-width:680px}
+.selector{background:var(--cles-lavender-pale);border:1px solid var(--cles-lavender);border-radius:var(--radius);padding:20px 22px;margin:22px 0}
+.selector .lbl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1.5px solid var(--cles-blue);background:#fff;color:var(--cles-blue);border-radius:99px;font-weight:600;font-size:14.5px;padding:6px 15px}
+.chip[aria-pressed="true"]{background:var(--cles-blue);color:#fff}
+.chip:hover{background:var(--cles-lavender-pale)}
+.chip[aria-pressed="true"]:hover{background:var(--cles-blue-dark)}
+.hub-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin:8px 0 30px}
+@media(max-width:820px){.hub-grid{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid #e3e4ee;border-radius:var(--radius);padding:24px}
+.panel h2{font-size:21px;margin-bottom:14px}
+.subject-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #ecedf4;text-decoration:none;color:var(--ink)}
+.subject-row:first-of-type{border-top:none}
+.subject-row .tag{flex:none;width:42px;height:42px;border-radius:9px;background:var(--cles-cyan-pale);color:var(--cles-cyan-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.subject-row .t{flex:1}
+.subject-row .t b{display:block;font-size:15.5px}
+.subject-row .t span{font-size:13.5px;color:var(--ink-soft)}
+.subject-row .arr{color:var(--cles-blue);font-weight:700}
+.subject-row:hover .t b{color:var(--cles-blue)}
+.steps{list-style:none;display:flex;flex-direction:column;gap:12px}
+.steps li{display:flex;gap:12px;font-size:15px}
+.steps .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--cles-blue);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.mailbox{background:var(--cles-cyan-pale);border-radius:var(--radius);padding:20px 22px;margin:6px 0 30px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mailbox .tx{flex:1;min-width:220px}
+.mailbox .tx b{font-size:16px}
+.mailbox .tx p{font-size:14px;color:var(--cles-cyan-ink);margin-top:2px}
+.mailbox input[type=email]{flex:1;min-width:200px;border:1.5px solid #b7dff0;border-radius:8px;padding:10px 14px;font-size:15px;font-family:var(--font-body)}
+.cta-band{background:var(--cles-blue);border-radius:var(--radius);color:#fff;padding:26px 28px;margin:10px 0 44px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cta-band .tx{flex:1;min-width:240px}
+.cta-band h2{color:#fff;font-size:21px;margin-bottom:2px}
+.cta-band p{color:#cfd6f2;font-size:14.5px}
+.cta-band .btn{background:#fff;color:var(--cles-blue)}
+.cta-band .btn:hover{background:var(--cles-cyan-pale)}
+
+/* ---------- Page sujet ---------- */
+.ctx-banner{background:var(--cles-cyan-pale);border:1px solid #c4e6f4;border-radius:var(--radius);padding:14px 18px;margin:20px 0;font-size:15px;color:var(--cles-cyan-ink);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctx-banner b{color:var(--cles-blue)}
+.ctx-banner button{background:none;border:none;text-decoration:underline;color:var(--cles-cyan-ink);font-size:14px;padding:0}
+.dl-row{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
+.meta-line{font-size:14px;color:var(--ink-soft);margin-bottom:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:26px 0 36px}
+@media(max-width:760px){.two-col{grid-template-columns:1fr}}
+
+/* ---------- Sessions ---------- */
+.filters{background:var(--cles-lavender-pale);border:1px solid var(--cles-lavender);border-radius:var(--radius);padding:18px 20px;margin:20px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.filters .f{display:flex;flex-direction:column;gap:5px}
+.filters label{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.filters select{border:1.5px solid #c9cbe4;border-radius:8px;padding:9px 12px;font-size:15px;font-family:var(--font-body);background:#fff;color:var(--ink);min-width:150px}
+.count{font-size:14.5px;color:var(--ink-soft);margin:4px 0 14px}
+.empty{background:var(--cles-lavender-pale);border-radius:var(--radius);padding:34px;text-align:center;color:var(--ink-soft)}
+
+/* ---------- Placeholder ---------- */
+.placeholder{padding:60px 0;text-align:center;color:var(--ink-soft)}
+.placeholder h1{font-size:26px;margin-bottom:10px}
+
+/* ---------- Footer ---------- */
+footer{background:var(--cles-blue-dark);color:#c9cfeb;margin-top:30px}
+.foot-inner{max-width:1080px;margin:0 auto;padding:30px 20px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px}
+footer b{color:#fff}
+.foot-proto{background:#101f48;font-size:13px;color:#9aa3cc;text-align:center;padding:10px 20px}
+
+/* ---------- Écran intro : 3 parcours ---------- */
+.demo-hero{padding:46px 0 6px}
+.demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin:26px 0 18px}
+.pcard{background:#fff;border:1px solid #e3e4ee;border-top:5px solid var(--cles-blue);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--shadow)}
+.pcard.a{border-top-color:var(--cles-cyan)}
+.pcard.c{border-top-color:var(--cles-blue-dark)}
+.pcard .who{font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1.3}
+.pcard .desc{font-size:15px;color:var(--ink-soft);flex:1}
+.pcard .data{background:var(--cles-lavender-pale);border-radius:8px;padding:10px 13px;font-size:13.5px;color:#3c3f63;line-height:1.5}
+.pcard .data b{color:var(--cles-blue)}
+
+/* ---------- SERP simulée ---------- */
+.serp{max-width:660px;margin:36px auto 70px;padding:0 20px}
+.sim-pill{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;border-radius:99px;padding:3px 12px;margin-bottom:20px}
+.serp-box{border:1px solid #d4d6e6;border-radius:99px;padding:12px 20px;font-size:16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);margin-bottom:28px;color:var(--ink)}
+.serp-box svg{width:18px;height:18px;color:var(--ink-soft);flex:none}
+.serp-r{padding:16px 0;border-bottom:1px solid #eceef5}
+.serp-r .url{font-size:13px;color:#1d7a3a;margin-bottom:2px}
+.serp-r .tt{font-size:19px;color:var(--cles-blue);line-height:1.35}
+.serp-r.main .tt{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;transition:text-decoration-color .15s}
+.serp-r.main .tt:hover{text-decoration-color:var(--cles-blue)}
+.serp-r .ds{font-size:14px;color:var(--ink-soft);margin-top:3px}
+.serp-r.off{opacity:.55}
+
+/* ---------- Email simulé ---------- */
+.mailwin{max-width:620px;margin:40px auto 70px;border:1px solid #d4d6e6;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.mailwin .bar{background:var(--cles-lavender-pale);padding:10px 16px;font-size:13px;color:var(--ink-soft);display:flex;gap:7px;align-items:center}
+.mailwin .dot{width:10px;height:10px;border-radius:50%;background:#d4d6e6;flex:none}
+.mailwin .mhead{padding:18px 22px;border-bottom:1px solid #eceef5}
+.mailwin .from{font-weight:700;font-size:15px}
+.mailwin .from span{font-weight:400;color:var(--ink-soft)}
+.mailwin .obj{font-size:18.5px;font-family:var(--font-display);font-weight:700;margin-top:5px}
+.mailwin .mbody{padding:22px;font-size:15.5px}
+
+/* ---------- Barre scénario ---------- */
+.sc-bar{position:fixed;left:0;right:0;bottom:0;background:var(--cles-blue-dark);color:#fff;z-index:80;box-shadow:0 -4px 16px rgba(16,31,72,.3)}
+.sc-inner{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.sc-tag{background:var(--cles-cyan);color:#06303f;font-weight:700;font-size:12.5px;border-radius:99px;padding:3px 12px;flex:none}
+.sc-step{font-size:13px;color:#9fb0e3;font-weight:700;flex:none}
+.sc-note{flex:1;min-width:240px;font-size:14.5px;line-height:1.45;color:#dfe4f7}
+.sc-btns{display:flex;gap:8px;flex:none;align-items:center}
+.sc-btns button{border:none;border-radius:8px;font-weight:700;font-size:14px;padding:9px 14px}
+.sc-prev{background:#2c4490;color:#fff}
+.sc-prev:disabled{opacity:.4;cursor:default}
+.sc-next{background:#fff;color:var(--cles-blue)}
+.sc-next:hover{background:var(--cles-cyan-pale)}
+.sc-quit{background:none;border:none;color:#9fb0e3;text-decoration:underline;font-size:13px;padding:4px}
+body.sc-on{padding-bottom:130px}
+@media(max-width:720px){body.sc-on{padding-bottom:210px}}
+
+/* ---------- Spotlight ---------- */
+.sc-spot{outline:3px solid var(--annot-border);outline-offset:5px;border-radius:6px;animation:spot 1.2s ease 2}
+@keyframes spot{0%,100%{outline-color:var(--annot-border)}50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){.sc-spot{animation:none}}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:14.5px;padding:11px 20px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;z-index:99}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <span><strong>Prototype navigable</strong> · Axe 1 — Parcours utilisateur · CLES × Wae Agency &nbsp;·&nbsp; <a href="#/demo" style="color:#9fe0f7;font-weight:600;text-decoration:none">‹ Les 3 parcours</a></span>
+  <label class="proto-toggle">
+    <input type="checkbox" id="annotToggle" onchange="document.body.classList.toggle('show-annot',this.checked)">
+    <span class="switch" aria-hidden="true"></span>
+    <span>Annotations &amp; données Matomo</span>
+  </label>
+</div>
+
+<header>
+  <div class="head-inner">
+    <a class="brand" href="#/" aria-label="CLES — accueil">
+      <span class="brand-mark" aria-hidden="true">CLES</span>
+      <span class="brand-name">CLES<small>Certificat de compétences en langues<br>de l'enseignement supérieur</small></span>
+    </a>
+    <nav class="main" id="mainNav" aria-label="Navigation principale">
+      <a href="#/preparer" data-route="preparer">Se préparer</a>
+      <a href="#/sessions" data-route="sessions">Sessions &amp; centres</a>
+      <a href="#/cles" data-route="cles">Le CLES</a>
+    </nav>
+    <a class="head-cta" href="#/sessions">Trouver une session</a>
+  </div>
+</header>
+
+<div class="context-bar" id="ctxBar" hidden>
+  <div class="context-inner">
+    <span aria-hidden="true">🧭</span>
+    <span>Votre parcours : <b id="ctxLabel">Anglais B2</b></span>
+    <button onclick="location.hash='#/preparer'">changer</button>
+  </div>
+</div>
+
+<main id="app" aria-live="polite"></main>
+
+<footer>
+  <div class="foot-inner">
+    <div><b>Coordination nationale CLES</b><br>Université Grenoble Alpes<br>Maison du doctorat « Jean Kuntzmann »<br>38058 Grenoble Cedex 9</div>
+    <div><b>Certification d'État</b><br>11 langues · niveaux B1, B2, C1<br>Éligible au CPF · Réseau NULTE</div>
+    <div><b>Contact</b><br>communication@certification-cles.fr</div>
+  </div>
+  <div class="foot-proto">Prototype Wae Agency — juin 2026 · Les dates, sessions et contenus affichés sont des données de démonstration.</div>
+</footer>
+
+<div class="sc-bar" id="scBar" hidden></div>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* ================= Données de démonstration ================= */
+const LANGS = ['Anglais','Espagnol','Allemand','Italien','Arabe','Portugais','Polonais','Grec moderne','Russe','FLE','Chinois'];
+const LEVELS = ['B1','B2','C1'];
+const SESSIONS = [
+  {lang:'Anglais',  level:'B2', ville:'Grenoble',        centre:'Université Grenoble Alpes',            date:'2026-10-15', insc:'1 sept. → 1 oct. 2026',  open:true},
+  {lang:'Anglais',  level:'B2', ville:'Lyon',            centre:'Université Lumière Lyon 2',            date:'2026-11-06', insc:'15 sept. → 23 oct. 2026', open:true},
+  {lang:'Anglais',  level:'B2', ville:'Rennes',          centre:'Université Rennes 2',                  date:'2026-12-18', insc:'2 nov. → 4 déc. 2026',   open:false},
+  {lang:'Anglais',  level:'B1', ville:'Lille',           centre:'Université de Lille',                  date:'2026-10-22', insc:'1 sept. → 8 oct. 2026',  open:true},
+  {lang:'Anglais',  level:'C1', ville:'Grenoble',        centre:'Université Grenoble Alpes',            date:'2026-12-04', insc:'12 oct. → 20 nov. 2026', open:false},
+  {lang:'Espagnol', level:'B2', ville:'Toulouse',        centre:'Université Toulouse – Jean Jaurès',    date:'2026-11-13', insc:'21 sept. → 30 oct. 2026', open:true},
+  {lang:'Espagnol', level:'B1', ville:'Bordeaux',        centre:'Université Bordeaux Montaigne',        date:'2026-10-29', insc:'7 sept. → 15 oct. 2026', open:true},
+  {lang:'Allemand', level:'B2', ville:'Strasbourg',      centre:'Université de Strasbourg',             date:'2026-11-20', insc:'28 sept. → 6 nov. 2026', open:true},
+  {lang:'Italien',  level:'B2', ville:'Aix-en-Provence', centre:'Aix-Marseille Université',             date:'2026-12-11', insc:'19 oct. → 27 nov. 2026', open:false},
+  {lang:'FLE',      level:'B2', ville:'Nantes',          centre:'Nantes Université',                    date:'2026-11-27', insc:'5 oct. → 13 nov. 2026',  open:true},
+  {lang:'Russe',    level:'B1', ville:'Paris',           centre:'Sorbonne Université',                  date:'2026-11-19', insc:'28 sept. → 5 nov. 2026', open:true},
+  {lang:'Chinois',  level:'B1', ville:'Montpellier',     centre:'Université Paul-Valéry Montpellier 3', date:'2026-12-09', insc:'19 oct. → 25 nov. 2026', open:false}
+];
+const SUBJECTS = {
+  'Anglais-B2':[
+    {tag:'B2', title:'« E-cigarettes » — format papier', meta:'Compréhension + production · sujet d\'entraînement', main:true},
+    {tag:'B2', title:'« Urban farming » — format numérique', meta:'Sujet d\'entraînement complet', main:false},
+    {tag:'B2', title:'« Gap year » — format papier', meta:'Sujet d\'entraînement complet', main:false}
+  ]
+};
+const MOIS = ['JAN','FÉV','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'];
+
+/* ================= État global ================= */
+const S = { lang:'Anglais', level:'B2', fLang:'Toutes', fLevel:'Tous', fVille:'Toutes', hasChosen:false };
+
+/* ================= Helpers ================= */
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function annot(txt){ return `<div class="annot"><b>DONNÉE</b>${txt}</div>`; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2800);
+}
+function dateBadge(iso){
+  const d = new Date(iso+'T12:00:00');
+  return `<div class="date" aria-hidden="true"><div class="d">${d.getDate()}</div><div class="m">${MOIS[d.getMonth()]}</div></div>`;
+}
+function sessCard(s){
+  const status = s.open
+    ? `<div class="insc open">Inscriptions ouvertes · ${esc(s.insc)}</div>`
+    : `<div class="insc">Inscriptions : ${esc(s.insc)}</div>`;
+  return `<div class="sess">
+    ${dateBadge(s.date)}
+    <div class="body">
+      <div class="lang">${esc(s.lang)}<span class="lvl">${s.level}</span></div>
+      <div class="where">${esc(s.centre)} — ${esc(s.ville)}</div>
+      ${status}
+      <div class="act"><button class="btn primary" onclick="toast('Démo : en production, ce clic ouvre la page d\\'inscription du centre et est compté comme objectif Matomo.')">S'inscrire auprès du centre ↗</button></div>
+    </div>
+  </div>`;
+}
+function subjectsFor(lang, level){
+  return SUBJECTS[lang+'-'+level] || [
+    {tag:level, title:'Sujet d\'entraînement n°1 — '+lang+' '+level, meta:'Sujet d\'entraînement complet', main:true},
+    {tag:level, title:'Sujet d\'entraînement n°2 — '+lang+' '+level, meta:'Sujet d\'entraînement complet', main:false}
+  ];
+}
+function goSessionsWithContext(){
+  S.fLang = S.lang; S.fLevel = S.level; S.fVille = 'Toutes';
+  location.hash = '#/sessions';
+}
+function setCtx(lang, level){
+  S.lang = lang; S.level = level; S.hasChosen = true;
+  render();
+}
+
+/* ================= Scénarios guidés (3 parcours Matomo) ================= */
+const SCENARIOS = {
+A: { name:'Le chercheur de sujets', steps:[
+  {route:'google', note:"Il ne connaît pas la home du CLES : il cherche un sujet d'entraînement. 61 % du trafic (1 437 visites en mai) arrive ainsi, souvent directement sur une page profonde."},
+  {route:'sujet', spot:'.ctx-banner', note:"Atterrissage direct sur la page sujet — aujourd'hui 73 % de rebond, 77 % de sortie. Demain : un bandeau le situe (Anglais B2, déduit de l'URL) et les fichiers se téléchargent sur place, tracés dans Matomo."},
+  {route:'sujet', spot:'.two-col', note:"Au lieu de repartir sur Google : les autres sujets du même niveau et l'essentiel du jour J, au même endroit."},
+  {route:'sessions', action:()=>{S.lang='Anglais';S.level='B2';S.hasChosen=true;S.fLang='Anglais';S.fLevel='B2';S.fVille='Toutes';}, note:"Un clic : le calendrier pré-filtré Anglais B2. La préparation débouche naturellement sur l'inscription."},
+  {route:'sessions', spot:'.sess .btn', note:"Le clic vers le centre devient un objectif Matomo. KPI du parcours : taux de sortie de la page sujet 77 % → moins de 50 % sous 3 mois."}
+]},
+B: { name:'Le candidat en préparation', steps:[
+  {route:'home', action:()=>{S.hasChosen=false;}, spot:'.card.featured', note:"Arrivée par la home : 3 cartes, 1 clic — contre 3 interactions avec l'ancien double menu déroulant (32 s de temps moyen, 41 % de sortie)."},
+  {route:'preparer', action:()=>{S.lang='Espagnol';S.level='B2';S.hasChosen=true;}, spot:'.selector', note:"Le hub réunit ce qui était éparpillé sur 4 pages (1 192 vues en mai, rebonds de 49 à 73 %). Il choisit Espagnol B2 : tout le site s'adapte."},
+  {route:'preparer', spot:'.mailbox', note:"Pas prêt à s'inscrire aujourd'hui. Il laisse son email — Flexmail est déjà sous contrat UGA (456 € TTC/an) et sous-exploité."},
+  {route:'email', note:"Quelques jours plus tard : deux sessions Espagnol B2 publiées, l'email part automatiquement. Les 35 % de visites retour (827 en mai) deviennent des retours provoqués."},
+  {route:'sessions', action:()=>{S.fLang='Espagnol';S.fLevel='B2';S.fVille='Toutes';}, note:"Retour direct sur les sessions Espagnol B2. KPI du parcours : 3,2 → 4,5 pages/visite, et un fichier de contacts qualifiés qui se construit."}
+]},
+C: { name:"Prêt à s'inscrire", steps:[
+  {route:'home', action:()=>{S.hasChosen=false;}, spot:'.head-cta', note:"Entrée directe : 32 % du trafic (754 visites), 53 % de rebond aujourd'hui — la home actuelle ne route pas ceux qui savent déjà ce qu'ils veulent."},
+  {route:'sessions', action:()=>{S.fLang='Toutes';S.fLevel='Tous';S.fVille='Toutes';}, note:"Le calendrier unique des 35 centres remplace les 11 pages « sessions » mises à jour à la main (Axe 3 : Moodle → base de données → site)."},
+  {route:'sessions', action:()=>{S.fVille='Lyon';}, spot:'.filters', note:"Il filtre par ville : Lyon, une session Anglais B2, inscriptions ouvertes, dates et centre clairement affichés."},
+  {route:'sessions', spot:'.sess .btn', note:"Le clic « S'inscrire auprès du centre » est compté comme objectif Matomo. Aujourd'hui : 461 sorties/mois invisibles. Demain : un taux de conversion par langue, niveau et centre."}
+]}};
+
+const SC = { active:null, step:0 };
+
+function startScenario(id){
+  SC.active = SCENARIOS[id]; SC.active.id = id; SC.step = -1;
+  scStep(1);
+}
+function scStep(d){
+  const sc = SC.active; if(!sc) return;
+  SC.step = Math.max(0, Math.min(sc.steps.length-1, SC.step + d));
+  const st = sc.steps[SC.step];
+  if(st.action) st.action();
+  const target = '#/'+st.route;
+  if(location.hash === target) render(); else location.hash = target;
+}
+function endScenario(){
+  SC.active = null;
+  document.body.classList.remove('sc-on');
+  if(location.hash === '#/demo') render(); else location.hash = '#/demo';
+}
+function renderScBar(){
+  const bar = document.getElementById('scBar');
+  if(!SC.active){ bar.hidden = true; document.body.classList.remove('sc-on'); return; }
+  const sc = SC.active, i = SC.step, n = sc.steps.length, last = i === n-1;
+  bar.hidden = false; document.body.classList.add('sc-on');
+  bar.innerHTML = `<div class="sc-inner">
+    <span class="sc-tag">Parcours ${sc.id} · ${sc.name}</span>
+    <span class="sc-step">Étape ${i+1}/${n}</span>
+    <span class="sc-note">${sc.steps[i].note}</span>
+    <span class="sc-btns">
+      <button class="sc-prev" onclick="scStep(-1)" ${i===0?'disabled':''}>‹ Précédent</button>
+      <button class="sc-next" onclick="${last?'endScenario()':'scStep(1)'}">${last?'Terminer ✓':'Suivant ›'}</button>
+      <button class="sc-quit" onclick="endScenario()">Quitter</button>
+    </span>
+  </div>`;
+}
+function serpClick(){ if(SC.active) scStep(1); else location.hash = '#/sujet'; }
+function emailClick(){ if(SC.active) scStep(1); else { S.fLang='Espagnol'; S.fLevel='B2'; S.fVille='Toutes'; location.hash='#/sessions'; } }
+
+/* ================= Vues ================= */
+const views = {
+
+home(){
+  const top = SESSIONS.filter(x=>x.open).slice(0,3).map(sessCard).join('');
+  return `
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Certification d'État · éligible au CPF · réseau européen NULTE</div>
+      <h1>La certification en langues de l'enseignement supérieur</h1>
+      <p class="lead">Évaluez et valorisez votre niveau de langue — B1, B2 ou C1 — dans 11 langues, auprès de 35 centres universitaires partout en France.</p>
+      <div class="hero-stats">
+        <span><b>11</b>langues</span>
+        <span><b>35</b>centres en France</span>
+        <span><b>B1 · B2 · C1</b>niveaux CECRL</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="intent-section">
+    <div class="wrap">
+      <h2>Que voulez-vous faire ?</h2>
+      <p class="sub">Trois chemins, un clic — sans formulaire ni menu déroulant.</p>
+      ${annot(`L'ancien double menu déroulant exigeait 3 interactions avant tout contenu. Sur la home actuelle : 32 s de temps moyen, 41 % de taux de sortie. Ici : <strong>1 clic vers le contenu cible</strong>.`)}
+      <div class="cards">
+        <a class="card featured" href="#/preparer">
+          <span class="badge-pop">Le plus consulté</span>
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <h3>Me préparer</h3>
+          <p>Exemples de sujets, déroulé des épreuves, conseils — réunis au même endroit, par langue et par niveau.</p>
+          <span class="go">Voir les ressources →</span>
+        </a>
+        <a class="card" href="#/sessions" onclick="S.fLang='Toutes';S.fLevel='Tous';S.fVille='Toutes'">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <h3>Trouver un centre</h3>
+          <p>35 centres universitaires accrédités partout en France. Cherchez par ville ou par langue.</p>
+          <span class="go">Chercher par ville →</span>
+        </a>
+        <a class="card" href="#/sessions" onclick="S.fLang='Toutes';S.fLevel='Tous';S.fVille='Toutes'">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg></span>
+          <h3>M'inscrire</h3>
+          <p>Le calendrier des prochaines sessions, avec les dates d'inscription de chaque centre.</p>
+          <span class="go">Voir le calendrier →</span>
+        </a>
+      </div>
+      ${annot(`Carte « Me préparer » mise en avant : 61 % du trafic (1 437 visites en mai) arrive par les moteurs de recherche avec une intention de préparation. La navigation passe de 7 à 4 entrées, en miroir des cartes — fin du double chemin concurrent.`)}
+      <p class="pro-strip">Enseignant, centre CLES ou entreprise ? <a href="#/cles" onclick="event.preventDefault();toast('Démo : l\\'espace professionnel regroupe accréditations, outils internes et supports de communication.')">Accéder à l'espace professionnel</a></p>
+    </div>
+  </section>
+
+  <section class="teaser">
+    <div class="wrap">
+      <h2>Prochaines sessions — inscriptions ouvertes</h2>
+      <p class="sub">Mis à jour automatiquement depuis les déclarations des 35 centres.</p>
+      <div class="sess-grid">${top}</div>
+      ${annot(`Ce bloc est alimenté par le calendrier dynamique (Axe 3 du devis : Moodle → base de données → site). La conversion est visible dès la page d'accueil.`)}
+      <p style="margin-top:18px"><a class="btn ghost" href="#/sessions" onclick="S.fLang='Toutes';S.fLevel='Tous';S.fVille='Toutes'">Toutes les sessions →</a></p>
+    </div>
+  </section>`;
+},
+
+preparer(){
+  const langChips = LANGS.map(l =>
+    `<button class="chip" aria-pressed="${l===S.lang}" onclick="setCtx('${l}','${S.level}')">${l}</button>`).join('');
+  const lvlChips = LEVELS.map(l =>
+    `<button class="chip" aria-pressed="${l===S.level}" onclick="setCtx('${S.lang}','${l}')">${l}</button>`).join('');
+  const subj = subjectsFor(S.lang, S.level).map(s =>
+    `<a class="subject-row" href="${s.main ? '#/sujet' : '#'}" ${s.main ? '' : `onclick="event.preventDefault();toast('Démo : chaque sujet aura sa page enrichie sur ce modèle.')"`}>
+      <span class="tag">${s.tag}</span>
+      <span class="t"><b>${esc(s.title)}</b><span>${esc(s.meta)}</span></span>
+      <span class="arr">→</span>
+    </a>`).join('');
+  return `
+  <div class="wrap view">
+    <div class="breadcrumb"><a href="#/">Accueil</a> › Se préparer</div>
+    <div class="page-head">
+      <h1>Se préparer au CLES</h1>
+      <p>Choisissez votre langue et votre niveau : les sujets, le déroulé de l'épreuve et le calendrier des sessions s'adaptent à votre parcours.</p>
+    </div>
+
+    <div class="selector">
+      <div class="lbl">Je prépare le CLES en</div>
+      <div class="chips">${langChips}</div>
+      <div class="lbl">Niveau</div>
+      <div class="chips" style="margin-bottom:0">${lvlChips}</div>
+    </div>
+    ${annot(`Le choix langue + niveau suit le candidat sur tout le site (sujets, déroulé, sessions pré-filtrées). Ce hub consolide 4 sous-pages qui totalisaient 1 192 vues en mai avec des rebonds de 49 à 73 %.`)}
+
+    <div class="hub-grid">
+      <section class="panel">
+        <h2>Exemples de sujets — ${esc(S.lang)} ${S.level}</h2>
+        ${subj}
+      </section>
+      <section class="panel">
+        <h2>L'épreuve ${S.level} en bref</h2>
+        <ol class="steps">
+          <li><span class="n">1</span><span>Un <b>scénario unique</b> relie toutes les tâches de l'épreuve (environ 3 heures).</span></li>
+          <li><span class="n">2</span><span><b>Compréhension de l'oral</b> puis <b>compréhension de l'écrit</b> à partir de documents authentiques.</span></li>
+          <li><span class="n">3</span><span><b>Production écrite</b> : rédaction liée au scénario.</span></li>
+          <li><span class="n">4</span><span><b>Interaction orale</b> : jeu de rôle ou échange à partir du scénario.</span></li>
+        </ol>
+        <p style="margin-top:14px;font-size:14px;color:var(--ink-soft)">Détail complet et grilles d'évaluation sur la fiche de l'épreuve <i>(démo)</i>.</p>
+      </section>
+    </div>
+
+    <div class="mailbox">
+      <div class="tx">
+        <b>Être prévenu des prochaines sessions ${esc(S.lang)} ${S.level}</b>
+        <p>Un email quand de nouvelles dates sont publiées — rien d'autre.</p>
+      </div>
+      <input type="email" placeholder="votre.email@exemple.fr" aria-label="Votre adresse email">
+      <button class="btn primary" onclick="toast('Démo : en production, branché sur Flexmail (déjà sous contrat UGA).')">Me prévenir</button>
+    </div>
+    ${annot(`Capture email branchée sur Flexmail (contrat existant, 456 € TTC/an, aujourd'hui sous-exploité) : transforme une partie des 35 % de visites retour « aléatoires » en retours provoqués au bon moment.`)}
+
+    <div class="cta-band">
+      <div class="tx">
+        <h2>Prêt·e à vous lancer ?</h2>
+        <p>Les prochaines sessions ${esc(S.lang)} ${S.level} près de chez vous.</p>
+      </div>
+      <button class="btn big" onclick="goSessionsWithContext()">Voir les sessions ${esc(S.lang)} ${S.level} →</button>
+    </div>
+  </div>`;
+},
+
+sujet(){
+  return `
+  <div class="wrap view">
+    <div class="breadcrumb"><a href="#/">Accueil</a> › <a href="#/preparer">Se préparer</a> › Exemples de sujets › Anglais B2</div>
+
+    <div class="ctx-banner">
+      <span>Vous préparez le <b>CLES B2 Anglais</b> ? Ce sujet correspond à votre parcours.</span>
+      <button onclick="location.hash='#/preparer'">Changer de langue ou de niveau</button>
+    </div>
+    ${annot(`Cette page est la 2ᵉ porte d'entrée du site : 307 vues uniques en mai, rebond 73 %, sortie 77 % — les visiteurs arrivent de Google et repartent. Le bandeau de contexte est déduit de l'URL : aucune donnée personnelle, aucun cookie.`)}
+
+    <div class="page-head" style="padding-top:6px">
+      <h1>Exemple de sujet — Anglais B2 : « E-cigarettes »</h1>
+      <p class="meta-line">Format papier · sujet d'entraînement complet · compréhension de l'oral et de l'écrit, production écrite, interaction orale</p>
+    </div>
+
+    <div class="dl-row">
+      <button class="btn primary" onclick="toast('Démo : téléchargement du dossier candidat (PDF) — comptabilisé dans Matomo.')">Télécharger le sujet (PDF)</button>
+      <button class="btn ghost" onclick="toast('Démo : téléchargement des documents audio — comptabilisé dans Matomo.')">Documents audio</button>
+      <button class="btn ghost" onclick="toast('Démo : grille d\\'évaluation B2.')">Grille d'évaluation B2</button>
+    </div>
+    ${annot(`Seulement 2 téléchargements trackés en mai pour 382 vues : les fichiers sont aujourd'hui hébergés hors tracking. Ici, chaque téléchargement devient un événement Matomo mesurable.`)}
+
+    <div class="two-col">
+      <section class="panel">
+        <h2>Autres sujets Anglais B2</h2>
+        <a class="subject-row" href="#" onclick="event.preventDefault();toast('Démo : navigation entre sujets du même niveau.')">
+          <span class="tag">B2</span>
+          <span class="t"><b>« Urban farming » — format numérique</b><span>Sujet d'entraînement complet</span></span>
+          <span class="arr">→</span>
+        </a>
+        <a class="subject-row" href="#" onclick="event.preventDefault();toast('Démo : navigation entre sujets du même niveau.')">
+          <span class="tag">B2</span>
+          <span class="t"><b>« Gap year » — format papier</b><span>Sujet d'entraînement complet</span></span>
+          <span class="arr">→</span>
+        </a>
+        <a class="subject-row" href="#/preparer">
+          <span class="tag">＋</span>
+          <span class="t"><b>Tous les sujets et le déroulé complet</b><span>Hub « Se préparer » — Anglais B2</span></span>
+          <span class="arr">→</span>
+        </a>
+      </section>
+      <section class="panel">
+        <h2>Le jour J, en bref</h2>
+        <ol class="steps">
+          <li><span class="n">1</span><span>Épreuve scénarisée d'environ <b>3 heures</b>, toutes compétences enchaînées.</span></li>
+          <li><span class="n">2</span><span>Pièce d'identité et convocation obligatoires.</span></li>
+          <li><span class="n">3</span><span>Résultats transmis par votre centre, certificat sans limite de validité.</span></li>
+        </ol>
+      </section>
+    </div>
+    ${annot(`Objectif mesurable du nouveau gabarit : taux de sortie de cette page 77 % → moins de 50 % sous 3 mois.`)}
+
+    <div class="cta-band">
+      <div class="tx">
+        <h2>Passer à l'étape suivante</h2>
+        <p>Sessions Anglais B2 — inscriptions en cours et à venir.</p>
+      </div>
+      <button class="btn big" onclick="S.lang='Anglais';S.level='B2';goSessionsWithContext()">Prochaines sessions Anglais B2 →</button>
+    </div>
+  </div>`;
+},
+
+sessions(){
+  const villes = ['Toutes', ...new Set(SESSIONS.map(s=>s.ville))].sort((a,b)=>a==='Toutes'?-1:b==='Toutes'?1:a.localeCompare(b));
+  const langs  = ['Toutes', ...LANGS];
+  const lvls   = ['Tous', ...LEVELS];
+  const list = SESSIONS.filter(s =>
+    (S.fLang==='Toutes' || s.lang===S.fLang) &&
+    (S.fLevel==='Tous'  || s.level===S.fLevel) &&
+    (S.fVille==='Toutes'|| s.ville===S.fVille)
+  );
+  const opt = (arr, cur) => arr.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('');
+  const cards = list.map(sessCard).join('');
+  return `
+  <div class="wrap view">
+    <div class="breadcrumb"><a href="#/">Accueil</a> › Sessions &amp; centres</div>
+    <div class="page-head">
+      <h1>Sessions et inscription</h1>
+      <p>Le calendrier unique des sessions déclarées par les 35 centres. Filtrez, choisissez, et inscrivez-vous directement auprès du centre organisateur.</p>
+    </div>
+
+    <div class="filters" role="search">
+      <div class="f"><label for="fLang">Langue</label>
+        <select id="fLang" onchange="S.fLang=this.value;render()">${opt(langs,S.fLang)}</select></div>
+      <div class="f"><label for="fLevel">Niveau</label>
+        <select id="fLevel" onchange="S.fLevel=this.value;render()">${opt(lvls,S.fLevel)}</select></div>
+      <div class="f"><label for="fVille">Ville</label>
+        <select id="fVille" onchange="S.fVille=this.value;render()">${opt(villes,S.fVille)}</select></div>
+      <button class="btn ghost" onclick="S.fLang='Toutes';S.fLevel='Tous';S.fVille='Toutes';render()">Réinitialiser</button>
+    </div>
+    ${annot(`Point de convergence des 3 parcours. Ce calendrier est alimenté automatiquement : déclaration des centres dans Moodle → base de données → affichage ici (Axe 3 du devis). Plus de mise à jour manuelle des 11 pages « sessions » actuelles.`)}
+
+    <div class="count">${list.length} session${list.length>1?'s':''} ${S.fLang!=='Toutes'?'· '+esc(S.fLang):''} ${S.fLevel!=='Tous'?'· '+S.fLevel:''} ${S.fVille!=='Toutes'?'· '+esc(S.fVille):''}</div>
+
+    ${list.length ? `<div class="sess-grid">${cards}</div>` : `<div class="empty">Aucune session ne correspond à ces critères pour le moment.<br><button class="btn ghost" style="margin-top:12px" onclick="S.fLang='Toutes';S.fLevel='Tous';S.fVille='Toutes';render()">Voir toutes les sessions</button></div>`}
+
+    ${annot(`Chaque clic « S'inscrire auprès du centre » devient un <strong>objectif Matomo</strong>. Aujourd'hui : 461 clics sortants par mois, invisibles et non qualifiés. Demain : un taux de conversion mesuré, par langue, par niveau et par centre.`)}
+  </div>`;
+},
+
+demo(){
+  return `
+  <div class="wrap view">
+    <div class="demo-hero">
+      <div class="eyebrow">Prototype Wae Agency · Axe 1 — parcours utilisateur</div>
+      <h1 style="font-size:clamp(26px,3.6vw,38px)">Trois visiteurs, trois parcours</h1>
+      <p style="color:var(--ink-soft);max-width:740px;margin-top:10px">Les données Matomo de mai 2026 (2 354 visites) révèlent trois façons distinctes d'arriver sur le site — et trois endroits où il perd ses candidats. Chaque parcours se joue étape par étape. Activez « Annotations &amp; données » en haut à droite pour voir les chiffres en contexte.</p>
+    </div>
+    <div class="demo-cards">
+      <div class="pcard a">
+        <div class="who">A · Le chercheur de sujets</div>
+        <p class="desc">Arrive de Google sur une page profonde, sans jamais voir la home. Aujourd'hui, il consulte un sujet et repart.</p>
+        <div class="data"><b>61 %</b> du trafic vient des moteurs · page sujet B2 anglais : <b>73 %</b> de rebond, <b>77 %</b> de sortie</div>
+        <button class="btn primary" onclick="startScenario('A')">Jouer ce parcours · 5 étapes</button>
+      </div>
+      <div class="pcard b">
+        <div class="who">B · Le candidat en préparation</div>
+        <p class="desc">Explore depuis la home, compare, et revient plusieurs fois avant de se décider.</p>
+        <div class="data"><b>35 %</b> de visites retour (827 en mai) · 4 sous-pages « se préparer » éparpillées, rebonds <b>49–73 %</b></div>
+        <button class="btn primary" onclick="startScenario('B')">Jouer ce parcours · 5 étapes</button>
+      </div>
+      <div class="pcard c">
+        <div class="who">C · Prêt à s'inscrire</div>
+        <p class="desc">Sait ce qu'il veut : une date, une ville, un centre. Aujourd'hui, il sort du site sans laisser de trace.</p>
+        <div class="data"><b>461</b> clics sortants/mois vers les centres · <b>0</b> objectif de conversion configuré dans Matomo</div>
+        <button class="btn primary" onclick="startScenario('C')">Jouer ce parcours · 4 étapes</button>
+      </div>
+    </div>
+    <p style="margin:6px 0 56px"><a href="#/">Ou explorer librement le site →</a></p>
+  </div>`;
+},
+
+google(){
+  return `
+  <div class="serp view">
+    <span class="sim-pill">Simulation — résultats de recherche</span>
+    <div class="serp-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <span>exemple sujet cles anglais b2</span>
+    </div>
+    <div class="serp-r main">
+      <div class="url">www.certification-cles.fr › se-preparer › exemples-de-sujets</div>
+      <div class="tt" tabindex="0" role="link" onclick="serpClick()" onkeydown="if(event.key==='Enter')serpClick()">Exemple de sujet CLES B2 Anglais — « E-cigarettes » (format papier)</div>
+      <div class="ds">Téléchargez un sujet d'entraînement complet : compréhension de l'oral et de l'écrit, production écrite, interaction orale. Préparez l'épreuve…</div>
+    </div>
+    <div class="serp-r off">
+      <div class="url">forum-langues.example › discussions</div>
+      <div class="tt">CLES B2 anglais : quelqu'un a des sujets d'entraînement ?</div>
+      <div class="ds">12 réponses — « j'ai trouvé quelques liens mais la moitié sont morts… »</div>
+    </div>
+    <div class="serp-r off" style="border-bottom:none">
+      <div class="url">annales-certifs.example</div>
+      <div class="tt">Annales de certifications en langues — accès payant</div>
+      <div class="ds">Abonnez-vous pour accéder à notre base d'annales et de corrigés…</div>
+    </div>
+  </div>`;
+},
+
+email(){
+  return `
+  <div class="mailwin view">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;Boîte de réception — simulation · quelques jours plus tard</div>
+    <div class="mhead">
+      <div class="from">CLES — Coordination nationale <span>&lt;communication@certification-cles.fr&gt;</span></div>
+      <div class="obj">Nouvelles sessions Espagnol B2 — inscriptions ouvertes</div>
+    </div>
+    <div class="mbody">
+      <p>Bonjour,</p>
+      <p style="margin:12px 0">Vous nous avez demandé d'être prévenu·e : <b>2 nouvelles sessions Espagnol B2</b> viennent d'être publiées par les centres du réseau.</p>
+      <p style="margin:16px 0"><button class="btn primary" onclick="emailClick()">Voir les sessions près de chez moi →</button></p>
+      <p style="font-size:13px;color:var(--ink-soft)">Email automatique envoyé via Flexmail. Vous pouvez vous désinscrire à tout moment.</p>
+    </div>
+  </div>`;
+},
+
+cles(){
+  return `
+  <div class="wrap view">
+    <div class="placeholder">
+      <h1>Le CLES</h1>
+      <p>Présentation, reconnaissance, tarifs et CPF, gouvernance, réseau NULTE.<br>Contenus repris de l'existant — hors périmètre de ce prototype.</p>
+      <p style="margin-top:18px"><a class="btn ghost" href="#/">← Retour à l'accueil</a></p>
+    </div>
+  </div>`;
+}
+};
+
+/* ================= Router ================= */
+function render(){
+  const route = (location.hash.replace('#/','') || 'home').split('?')[0];
+  const view = views[route] || views.home;
+  document.getElementById('app').innerHTML = view();
+  document.querySelectorAll('#mainNav a').forEach(a=>{
+    if(a.dataset.route===route) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  const ctx = document.getElementById('ctxBar');
+  const noCtx = ['home','demo','google','email'];
+  const show = S.hasChosen && !noCtx.includes(route);
+  ctx.hidden = !show;
+  if(show) document.getElementById('ctxLabel').textContent = S.lang+' '+S.level;
+  renderScBar();
+  const st = SC.active && SC.active.steps[SC.step];
+  if(st && st.spot && st.route === route){
+    window.scrollTo(0,0);
+    setTimeout(()=>{
+      const el = document.querySelector(st.spot);
+      if(el){ el.classList.add('sc-spot'); el.scrollIntoView({behavior:'smooth', block:'center'}); }
+    }, 200);
+  } else {
+    window.scrollTo(0,0);
+  }
+}
+window.addEventListener('hashchange', render);
+if(!location.hash) location.hash = '#/demo';
+render();
+</script>
+</body>
+</html>
